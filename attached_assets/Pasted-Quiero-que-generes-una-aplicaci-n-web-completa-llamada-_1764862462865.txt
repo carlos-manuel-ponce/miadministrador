@@ -1,0 +1,211 @@
+Quiero que generes una aplicación web completa llamada “TaskFlow Panel”, un administrador de tareas profesional, con el estilo futurista del panel solar mostrado en la referencia:
+Dark Futuristic Analytics Dashboard Style / Neo-Tech UI / Minimal Black Tech.
+
+🎨 1. ESTILO GENERAL DEL SISTEMA
+
+El diseño debe seguir estas reglas:
+
+Fondo negro profundo (#0B0B0D, #0F1115, #000000).
+
+Tarjetas modulares flotantes (“data tiles”) con:
+
+Transparencia ligera
+
+Bordes suaves redondeados (6–12px)
+
+Sombras mínimas y elegantes
+
+Efectos suaves de elevación
+
+Tipografía moderna y geométrica:
+
+Inter, Manrope o SF Pro Display
+
+Gráficos minimalistas (sparklines y barras finas)
+
+Componentes limpios, minimalistas y sin ruido visual.
+
+Colores de acento:
+
+Blanco (#FFFFFF)
+
+Gris claro (#E5E5E5)
+
+Naranja suave o cian suave para líneas y gráficos
+
+Animaciones discretas, profesionales, sin exageración.
+
+Debe verse como un producto premium, similar a:
+
+Tesla dashboards
+
+OpenAI black interface
+
+Interfaces industriales IoT
+
+Paneles de energía inteligentes
+
+🧱 2. ESTRUCTURA DEL SISTEMA
+
+El sistema tendrá 4 secciones principales:
+
+A. Nueva Tarea
+
+Formulario con:
+
+Título
+
+Descripción
+
+Fecha de vencimiento
+
+Prioridad (Alta, Media, Baja)
+
+Botón futurista de “Guardar”
+
+B. Calendario Interactivo
+
+Vista mensual en modo oscuro
+
+Días con badges indicando cantidad de tareas
+
+Al seleccionar un día, mostrar tareas del día
+
+Navegación entre meses
+
+Animaciones suaves
+
+C. Listado Completo de Tareas
+
+Tabla o grilla con diseño futurista que permite ver:
+
+Título
+
+Descripción resumida
+
+Estado (Pendiente / En Progreso / Completa)
+
+Fecha de vencimiento
+
+Prioridad
+
+Acciones:
+
+Editar
+
+Completar
+
+Eliminar
+
+Filtros:
+
+Prioridad
+
+Estado
+
+Fecha
+
+D. Tareas de Hoy
+
+Panel especial que muestra únicamente tareas con fecha igual a hoy.
+
+Debe incluir:
+
+Conteo destacado de tareas del día
+
+Tarjetas flotantes con:
+
+Título
+
+Prioridad
+
+Botón de completar
+
+Gráficos pequeños:
+
+Progreso del día
+
+Tareas completadas vs pendientes
+
+📊 3. DASHBOARD PRINCIPAL
+
+Al estilo futurista, incluir:
+
+Total de tareas
+
+Tareas completadas
+
+Tareas pendientes
+
+Progreso semanal (sparkline)
+
+Progreso mensual
+
+Gráfico de productividad
+
+Todos en tarjetas modulares flotantes estilo “data tile UI”.
+
+⚙️ 4. FUNCIONALIDADES
+
+Implementar:
+
+Crear tareas
+
+Editar tareas
+
+Marcar como completadas
+
+Eliminar tareas
+
+Filtrar, ordenar, buscar
+
+Guardar todo en LocalStorage o JSON simulado
+
+Vista responsive
+
+Animaciones fluidas
+
+💻 5. TECNOLOGÍAS
+
+Solo usar:
+
+HTML
+
+CSS puro
+
+JavaScript vanilla
+
+Sin frameworks.
+
+📁 6. ESTRUCTURA DEL PROYECTO
+/index.html
+/css/styles.css
+/js/app.js
+/js/calendar.js
+/js/storage.js
+/js/dashboard.js
+/assets/icons/
+
+🎯 7. OBJETIVO FINAL
+
+Generar un sistema extremadamente profesional, limpio, oscuro, futurista y elegante, que se vea como el panel solar del ejemplo, con dashboards, tarjetas modulares, calendario avanzado y gestión de tareas completa.
+
+⭐ ENTREGABLE
+
+Quiero que entregues:
+
+HTML completo
+
+CSS completo con el estilo futurista
+
+JS funcional para tareas, calendario y filtros
+
+Diseño modular y escalable
+
+Animaciones suaves
+
+Vista previa del resultado final
+
+📌 FRASE FINAL PARA CERRAR EL PROMPT
+
+“Diseña todo con estética dark-futuristic dashboard, inspirado en interfaces de IoT premium, con tarjetas flotantes, transparencias, líneas finas, gráficos minimalistas y tipografía moderna. El resultado debe verse extremadamente profesional.”
