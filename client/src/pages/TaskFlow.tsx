@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { format, addDays, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isSameDay, isToday, parseISO } from 'date-fns';
+import { es } from 'date-fns/locale';
 import { 
   LayoutDashboard, 
   Calendar as CalendarIcon, 
@@ -207,14 +208,14 @@ export default function TaskFlow() {
   const renderCalendar = () => {
     const monthStart = startOfMonth(currentMonth);
     const monthEnd = endOfMonth(monthStart);
-    const startDate = startOfWeek(monthStart);
-    const endDate = endOfWeek(monthEnd);
+    const startDate = startOfWeek(monthStart, { locale: es });
+    const endDate = endOfWeek(monthEnd, { locale: es });
     const days = eachDayOfInterval({ start: startDate, end: endDate });
 
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-white/90 font-sans capitalize">{format(currentMonth, 'MMMM yyyy')}</h2>
+          <h2 className="text-xl font-bold text-white/90 font-sans capitalize">{format(currentMonth, 'MMMM yyyy', { locale: es })}</h2>
           <div className="flex gap-2">
             <button onClick={() => setCurrentMonth(addDays(currentMonth, -30))} className="p-2 hover:bg-white/10 rounded-lg transition-colors"><ChevronLeft className="w-5 h-5" /></button>
             <button onClick={() => setCurrentMonth(addDays(currentMonth, 30))} className="p-2 hover:bg-white/10 rounded-lg transition-colors"><ChevronRight className="w-5 h-5" /></button>
@@ -270,7 +271,7 @@ export default function TaskFlow() {
         <div className="mt-8">
           <h3 className="text-lg font-medium mb-4 flex items-center gap-2">
             <ListTodo className="w-5 h-5 text-cyan-400" />
-            Tareas para {format(selectedDate, 'd MMM')}
+            Tareas para {format(selectedDate, 'd MMM', { locale: es })}
           </h3>
           <div className="space-y-3">
             {tasks.filter(t => isSameDay(parseISO(t.dueDate), selectedDate)).length === 0 ? (
@@ -523,7 +524,7 @@ export default function TaskFlow() {
                     </div>
                     <div className="col-span-2 text-sm text-white/60 flex items-center gap-2">
                       <CalendarIcon className="w-3 h-3" />
-                      {format(parseISO(task.dueDate), 'd MMM, yyyy')}
+                      {format(parseISO(task.dueDate), 'd MMM, yyyy', { locale: es })}
                     </div>
                     <div className="col-span-2">
                       <StatusBadge status={task.status} />
