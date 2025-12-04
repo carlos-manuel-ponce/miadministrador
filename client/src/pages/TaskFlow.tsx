@@ -306,7 +306,7 @@ export default function TaskFlow() {
               <CheckSquare className="text-white w-5 h-5" />
             </div>
             <h1 className="text-xl font-bold tracking-tight font-sans bg-clip-text text-transparent bg-gradient-to-r from-white via-white to-white/60">
-              TaskFlow<span className="font-light opacity-50">Panel</span>
+              ADMINISTRADOR DE TAREAS
             </h1>
           </div>
           
