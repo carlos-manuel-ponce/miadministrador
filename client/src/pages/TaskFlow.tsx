@@ -53,6 +53,7 @@ const NeoCard = ({ children, className = "", hoverEffect = false }: { children: 
   </div>
 );
 
+
 // 2. Priority Badge
 const PriorityBadge = ({ priority }: { priority: Priority }) => {
   const colors = {
@@ -61,9 +62,15 @@ const PriorityBadge = ({ priority }: { priority: Priority }) => {
     Low: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20',
   };
   
+  const labels = {
+    High: 'Alta',
+    Medium: 'Media',
+    Low: 'Baja',
+  };
+
   return (
     <span className={`px-2 py-0.5 rounded text-xs font-medium border ${colors[priority]}`}>
-      {priority}
+      {labels[priority]}
     </span>
   );
 };
@@ -75,13 +82,19 @@ const StatusBadge = ({ status }: { status: Status }) => {
     'In Progress': 'text-cyan-400 bg-cyan-400/10 border-cyan-400/20',
     'Completed': 'text-blue-400 bg-blue-400/10 border-blue-400/20',
   };
+
+  const labels = {
+    'Pending': 'Pendiente',
+    'In Progress': 'En Progreso',
+    'Completed': 'Completada',
+  };
   
   return (
     <span className={`px-2 py-0.5 rounded text-xs font-medium border ${colors[status]} flex items-center gap-1`}>
       {status === 'Completed' && <CheckCircle2 className="w-3 h-3" />}
       {status === 'In Progress' && <Clock className="w-3 h-3" />}
       {status === 'Pending' && <Circle className="w-3 h-3" />}
-      {status}
+      {labels[status]}
     </span>
   );
 };
@@ -141,8 +154,8 @@ export default function TaskFlow() {
     setDesc('');
     setPriority('Medium');
     toast({
-      title: "Task Created",
-      description: "New task has been added to your flow.",
+      title: "Tarea Creada",
+      description: "Nueva tarea añadida al flujo.",
     });
   };
 
@@ -159,8 +172,8 @@ export default function TaskFlow() {
   const deleteTask = (id: string) => {
     setTasks(tasks.filter(t => t.id !== id));
     toast({
-      title: "Task Deleted",
-      description: "Task removed from system.",
+      title: "Tarea Eliminada",
+      description: "Tarea eliminada del sistema.",
       variant: "destructive"
     });
   };
@@ -180,13 +193,13 @@ export default function TaskFlow() {
 
   // Mock Data for Charts
   const activityData = [
-    { name: 'Mon', tasks: 4 },
-    { name: 'Tue', tasks: 7 },
-    { name: 'Wed', tasks: 5 },
-    { name: 'Thu', tasks: 9 },
-    { name: 'Fri', tasks: 6 },
-    { name: 'Sat', tasks: 3 },
-    { name: 'Sun', tasks: 4 },
+    { name: 'Lun', tasks: 4 },
+    { name: 'Mar', tasks: 7 },
+    { name: 'Mié', tasks: 5 },
+    { name: 'Jue', tasks: 9 },
+    { name: 'Vie', tasks: 6 },
+    { name: 'Sáb', tasks: 3 },
+    { name: 'Dom', tasks: 4 },
   ];
 
   // --- Render Helpers ---
@@ -201,7 +214,7 @@ export default function TaskFlow() {
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-white/90 font-sans">{format(currentMonth, 'MMMM yyyy')}</h2>
+          <h2 className="text-xl font-bold text-white/90 font-sans capitalize">{format(currentMonth, 'MMMM yyyy')}</h2>
           <div className="flex gap-2">
             <button onClick={() => setCurrentMonth(addDays(currentMonth, -30))} className="p-2 hover:bg-white/10 rounded-lg transition-colors"><ChevronLeft className="w-5 h-5" /></button>
             <button onClick={() => setCurrentMonth(addDays(currentMonth, 30))} className="p-2 hover:bg-white/10 rounded-lg transition-colors"><ChevronRight className="w-5 h-5" /></button>
@@ -209,7 +222,7 @@ export default function TaskFlow() {
         </div>
         
         <div className="grid grid-cols-7 gap-2 text-center mb-2 text-xs font-medium text-white/40 uppercase tracking-wider">
-          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <div key={d}>{d}</div>)}
+          {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map(d => <div key={d}>{d}</div>)}
         </div>
 
         <div className="grid grid-cols-7 gap-2">
@@ -257,11 +270,11 @@ export default function TaskFlow() {
         <div className="mt-8">
           <h3 className="text-lg font-medium mb-4 flex items-center gap-2">
             <ListTodo className="w-5 h-5 text-cyan-400" />
-            Tasks for {format(selectedDate, 'MMMM do')}
+            Tareas para {format(selectedDate, 'd MMM')}
           </h3>
           <div className="space-y-3">
             {tasks.filter(t => isSameDay(parseISO(t.dueDate), selectedDate)).length === 0 ? (
-              <div className="text-white/30 text-sm italic py-4">No tasks scheduled for this day.</div>
+              <div className="text-white/30 text-sm italic py-4">No hay tareas programadas para este día.</div>
             ) : (
               tasks.filter(t => isSameDay(parseISO(t.dueDate), selectedDate)).map(task => (
                 <div key={task.id} className="flex items-center justify-between p-4 rounded-lg bg-white/[0.03] border border-white/[0.05]">
@@ -298,9 +311,9 @@ export default function TaskFlow() {
           
           <nav className="hidden md:flex items-center gap-1 bg-white/[0.03] p-1 rounded-lg border border-white/[0.05]">
             {[
-              { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-              { id: 'list', label: 'All Tasks', icon: ListTodo },
-              { id: 'calendar', label: 'Calendar', icon: CalendarIcon },
+              { id: 'dashboard', label: 'Panel', icon: LayoutDashboard },
+              { id: 'list', label: 'Todas las Tareas', icon: ListTodo },
+              { id: 'calendar', label: 'Calendario', icon: CalendarIcon },
             ].map(item => (
               <button
                 key={item.id}
@@ -323,7 +336,7 @@ export default function TaskFlow() {
             className="bg-cyan-500 hover:bg-cyan-400 text-black font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2 transition-all shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:shadow-[0_0_25px_rgba(6,182,212,0.5)]"
           >
             <Plus className="w-4 h-4" />
-            New Task
+            Nueva Tarea
           </button>
         </div>
       </header>
@@ -342,28 +355,28 @@ export default function TaskFlow() {
               {/* Top Stats */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <NeoCard hoverEffect className="flex flex-col justify-between h-32">
-                  <div className="text-white/50 text-sm font-medium uppercase tracking-wider">Total Tasks</div>
+                  <div className="text-white/50 text-sm font-medium uppercase tracking-wider">Total de Tareas</div>
                   <div className="text-4xl font-bold font-mono">{tasks.length}</div>
                   <div className="text-xs text-white/30 mt-2 flex items-center gap-1">
-                    <TrendingUp className="w-3 h-3 text-emerald-400" /> +12% this week
+                    <TrendingUp className="w-3 h-3 text-emerald-400" /> +12% esta semana
                   </div>
                 </NeoCard>
                 <NeoCard hoverEffect className="flex flex-col justify-between h-32">
-                  <div className="text-white/50 text-sm font-medium uppercase tracking-wider">Pending</div>
+                  <div className="text-white/50 text-sm font-medium uppercase tracking-wider">Pendientes</div>
                   <div className="text-4xl font-bold font-mono text-orange-400">{pendingTasks}</div>
                   <div className="w-full bg-white/10 h-1 mt-2 rounded-full overflow-hidden">
                     <div className="bg-orange-400 h-full" style={{ width: `${(pendingTasks/tasks.length)*100}%` }} />
                   </div>
                 </NeoCard>
                 <NeoCard hoverEffect className="flex flex-col justify-between h-32">
-                  <div className="text-white/50 text-sm font-medium uppercase tracking-wider">Completed</div>
+                  <div className="text-white/50 text-sm font-medium uppercase tracking-wider">Completadas</div>
                   <div className="text-4xl font-bold font-mono text-cyan-400">{completedTasks}</div>
                   <div className="w-full bg-white/10 h-1 mt-2 rounded-full overflow-hidden">
                     <div className="bg-cyan-400 h-full" style={{ width: `${completionRate}%` }} />
                   </div>
                 </NeoCard>
                 <NeoCard hoverEffect className="flex flex-col justify-between h-32 relative overflow-hidden">
-                  <div className="text-white/50 text-sm font-medium uppercase tracking-wider">Productivity</div>
+                  <div className="text-white/50 text-sm font-medium uppercase tracking-wider">Productividad</div>
                   <div className="absolute bottom-0 left-0 right-0 h-16 opacity-30">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={activityData}>
@@ -378,11 +391,11 @@ export default function TaskFlow() {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Today's Tasks */}
                 <div className="lg:col-span-2 space-y-6">
-                  <h2 className="text-xl font-bold text-white/90">Today's Focus</h2>
+                  <h2 className="text-xl font-bold text-white/90">Enfoque de Hoy</h2>
                   <div className="grid gap-4">
                     {todayTasks.length === 0 ? (
                       <NeoCard className="p-8 text-center border-dashed border-white/10">
-                        <div className="text-white/40">No tasks due today. Enjoy your freedom.</div>
+                        <div className="text-white/40">No hay tareas para hoy. Disfruta tu libertad.</div>
                       </NeoCard>
                     ) : (
                       todayTasks.map(task => (
@@ -402,7 +415,7 @@ export default function TaskFlow() {
                               <h3 className={`font-medium ${task.status === 'Completed' ? 'line-through text-white/30' : 'text-white'}`}>
                                 {task.title}
                               </h3>
-                              <p className="text-xs text-white/40 mt-0.5">{task.description || "No description"}</p>
+                              <p className="text-xs text-white/40 mt-0.5">{task.description || "Sin descripción"}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-4">
@@ -419,9 +432,9 @@ export default function TaskFlow() {
 
                 {/* Mini Stats */}
                 <div className="space-y-6">
-                  <h2 className="text-xl font-bold text-white/90">Analytics</h2>
+                  <h2 className="text-xl font-bold text-white/90">Analíticas</h2>
                   <NeoCard className="h-64 flex flex-col">
-                    <div className="text-sm font-medium text-white/50 mb-4">Weekly Activity</div>
+                    <div className="text-sm font-medium text-white/50 mb-4">Actividad Semanal</div>
                     <div className="flex-1 w-full">
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={activityData}>
@@ -455,7 +468,7 @@ export default function TaskFlow() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
                   <input 
                     type="text" 
-                    placeholder="Search tasks..." 
+                    placeholder="Buscar tareas..." 
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full bg-black/20 border border-white/10 rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-cyan-500/50 transition-colors"
@@ -467,31 +480,31 @@ export default function TaskFlow() {
                     onChange={(e) => setFilterStatus(e.target.value as any)}
                     className="bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500/50"
                   >
-                    <option value="All">All Status</option>
-                    <option value="Pending">Pending</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Completed">Completed</option>
+                    <option value="All">Todos los Estados</option>
+                    <option value="Pending">Pendiente</option>
+                    <option value="In Progress">En Progreso</option>
+                    <option value="Completed">Completada</option>
                   </select>
                   <select 
                     value={filterPriority}
                     onChange={(e) => setFilterPriority(e.target.value as any)}
                     className="bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500/50"
                   >
-                    <option value="All">All Priorities</option>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
+                    <option value="All">Todas las Prioridades</option>
+                    <option value="High">Alta</option>
+                    <option value="Medium">Media</option>
+                    <option value="Low">Baja</option>
                   </select>
                 </div>
               </div>
 
               {/* Table Header */}
               <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 text-xs font-medium text-white/40 uppercase tracking-wider border-b border-white/[0.05]">
-                <div className="col-span-5">Task</div>
-                <div className="col-span-2">Due Date</div>
-                <div className="col-span-2">Status</div>
-                <div className="col-span-2">Priority</div>
-                <div className="col-span-1 text-right">Actions</div>
+                <div className="col-span-5">Tarea</div>
+                <div className="col-span-2">Fecha Vencimiento</div>
+                <div className="col-span-2">Estado</div>
+                <div className="col-span-2">Prioridad</div>
+                <div className="col-span-1 text-right">Acciones</div>
               </div>
 
               {/* List */}
@@ -510,7 +523,7 @@ export default function TaskFlow() {
                     </div>
                     <div className="col-span-2 text-sm text-white/60 flex items-center gap-2">
                       <CalendarIcon className="w-3 h-3" />
-                      {format(parseISO(task.dueDate), 'MMM d, yyyy')}
+                      {format(parseISO(task.dueDate), 'd MMM, yyyy')}
                     </div>
                     <div className="col-span-2">
                       <StatusBadge status={task.status} />
@@ -519,10 +532,10 @@ export default function TaskFlow() {
                       <PriorityBadge priority={task.priority} />
                     </div>
                     <div className="col-span-1 flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button onClick={() => toggleStatus(task.id)} title="Complete" className="p-1.5 hover:bg-cyan-500/20 rounded text-white/50 hover:text-cyan-400 transition-colors">
+                      <button onClick={() => toggleStatus(task.id)} title="Completar" className="p-1.5 hover:bg-cyan-500/20 rounded text-white/50 hover:text-cyan-400 transition-colors">
                         <CheckCircle2 className="w-4 h-4" />
                       </button>
-                      <button onClick={() => deleteTask(task.id)} title="Delete" className="p-1.5 hover:bg-red-500/20 rounded text-white/50 hover:text-red-400 transition-colors">
+                      <button onClick={() => deleteTask(task.id)} title="Eliminar" className="p-1.5 hover:bg-red-500/20 rounded text-white/50 hover:text-red-400 transition-colors">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -533,7 +546,7 @@ export default function TaskFlow() {
                     <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
                       <Search className="w-8 h-8 text-white/20" />
                     </div>
-                    <div className="text-white/40">No tasks found matching your filters</div>
+                    <div className="text-white/40">No se encontraron tareas con estos filtros</div>
                   </div>
                 )}
               </div>
@@ -570,32 +583,32 @@ export default function TaskFlow() {
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
               className="relative w-full max-w-md bg-[#0F1115] border border-white/10 rounded-2xl p-6 shadow-2xl shadow-black/50"
             >
-              <h2 className="text-xl font-bold mb-6">Create New Task</h2>
+              <h2 className="text-xl font-bold mb-6">Crear Nueva Tarea</h2>
               <form onSubmit={addTask} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-white/40 mb-1.5 uppercase tracking-wide">Title</label>
+                  <label className="block text-xs font-medium text-white/40 mb-1.5 uppercase tracking-wide">Título</label>
                   <input 
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 focus:border-cyan-500/50 focus:outline-none transition-colors"
-                    placeholder="What needs to be done?"
+                    placeholder="¿Qué necesitas hacer?"
                   />
                 </div>
                 
                 <div>
-                  <label className="block text-xs font-medium text-white/40 mb-1.5 uppercase tracking-wide">Description</label>
+                  <label className="block text-xs font-medium text-white/40 mb-1.5 uppercase tracking-wide">Descripción</label>
                   <textarea 
                     value={desc}
                     onChange={(e) => setDesc(e.target.value)}
                     className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 focus:border-cyan-500/50 focus:outline-none transition-colors h-24 resize-none"
-                    placeholder="Add details..."
+                    placeholder="Añadir detalles..."
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-white/40 mb-1.5 uppercase tracking-wide">Due Date</label>
+                    <label className="block text-xs font-medium text-white/40 mb-1.5 uppercase tracking-wide">Fecha Vencimiento</label>
                     <input 
                       type="date"
                       required
@@ -605,15 +618,15 @@ export default function TaskFlow() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-white/40 mb-1.5 uppercase tracking-wide">Priority</label>
+                    <label className="block text-xs font-medium text-white/40 mb-1.5 uppercase tracking-wide">Prioridad</label>
                     <select 
                       value={priority}
                       onChange={(e) => setPriority(e.target.value as Priority)}
                       className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 focus:border-cyan-500/50 focus:outline-none transition-colors text-white/80 appearance-none"
                     >
-                      <option value="High">High</option>
-                      <option value="Medium">Medium</option>
-                      <option value="Low">Low</option>
+                      <option value="High">Alta</option>
+                      <option value="Medium">Media</option>
+                      <option value="Low">Baja</option>
                     </select>
                   </div>
                 </div>
@@ -624,13 +637,13 @@ export default function TaskFlow() {
                     onClick={() => setNewTaskOpen(false)}
                     className="flex-1 py-2.5 rounded-lg border border-white/10 hover:bg-white/5 transition-colors text-sm font-medium"
                   >
-                    Cancel
+                    Cancelar
                   </button>
                   <button 
                     type="submit" 
                     className="flex-1 py-2.5 rounded-lg bg-cyan-500 text-black font-bold hover:bg-cyan-400 transition-colors text-sm shadow-[0_0_15px_rgba(6,182,212,0.3)]"
                   >
-                    Save Task
+                    Guardar Tarea
                   </button>
                 </div>
               </form>
