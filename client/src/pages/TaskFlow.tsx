@@ -361,28 +361,24 @@ export default function TaskFlow() {
                 </NeoCard>
                 <NeoCard hoverEffect className="flex flex-col justify-between h-32">
                   <div className="text-white/50 text-sm font-medium uppercase tracking-wider">Pendientes</div>
-                  <div className="text-4xl font-bold font-mono text-orange-400">{pendingTasks}</div>
+                  <div className="text-4xl font-bold font-mono text-red-500">{pendingTasks}</div>
                   <div className="w-full bg-white/10 h-1 mt-2 rounded-full overflow-hidden">
-                    <div className="bg-orange-400 h-full" style={{ width: `${(pendingTasks/tasks.length)*100}%` }} />
+                    <div className="bg-red-500 h-full" style={{ width: `${tasks.length > 0 ? (pendingTasks/tasks.length)*100 : 0}%` }} />
                   </div>
                 </NeoCard>
                 <NeoCard hoverEffect className="flex flex-col justify-between h-32">
                   <div className="text-white/50 text-sm font-medium uppercase tracking-wider">Completadas</div>
-                  <div className="text-4xl font-bold font-mono text-cyan-400">{completedTasks}</div>
+                  <div className="text-4xl font-bold font-mono text-emerald-500">{completedTasks}</div>
+                  <div className="w-full bg-white/10 h-1 mt-2 rounded-full overflow-hidden">
+                    <div className="bg-emerald-500 h-full" style={{ width: `${completionRate}%` }} />
+                  </div>
+                </NeoCard>
+                <NeoCard hoverEffect className="flex flex-col justify-between h-32">
+                  <div className="text-white/50 text-sm font-medium uppercase tracking-wider">Productividad</div>
+                  <div className="text-4xl font-bold font-mono text-cyan-400">{completionRate}%</div>
                   <div className="w-full bg-white/10 h-1 mt-2 rounded-full overflow-hidden">
                     <div className="bg-cyan-400 h-full" style={{ width: `${completionRate}%` }} />
                   </div>
-                </NeoCard>
-                <NeoCard hoverEffect className="flex flex-col justify-between h-32 relative overflow-hidden">
-                  <div className="text-white/50 text-sm font-medium uppercase tracking-wider">Productividad</div>
-                  <div className="absolute bottom-0 left-0 right-0 h-16 opacity-30">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={activityData}>
-                        <Line type="monotone" dataKey="tasks" stroke="#22d3ee" strokeWidth={2} dot={false} />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <div className="z-10 text-2xl font-bold">{completionRate}%</div>
                 </NeoCard>
               </div>
 
