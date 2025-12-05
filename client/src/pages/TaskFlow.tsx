@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { supabase } from '@/lib/supabase';
 import { format, addDays, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isSameDay, isToday, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { 
@@ -106,10 +107,9 @@ export default function TaskFlow() {
   const { toast } = useToast();
   
   // --- State ---
-  const [tasks, setTasks] = useState<Task[]>(() => {
-    const saved = localStorage.getItem('taskflow-tasks');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editTaskId, setEditTaskId] = useState<string | null>(null);
   
   const [view, setView] = useState<'dashboard' | 'calendar' | 'list'>('dashboard');
   const [newTaskOpen, setNewTaskOpen] = useState(false);
@@ -130,57 +130,85 @@ export default function TaskFlow() {
   const [searchQuery, setSearchQuery] = useState('');
 
   // --- Effects ---
+  // Cargar tareas desde Supabase
   useEffect(() => {
-    localStorage.setItem('taskflow-tasks', JSON.stringify(tasks));
-  }, [tasks]);
+    const fetchTasks = async () => {
+      setLoading(true);
+      const { data, error } = await supabase.from('tasks').select('*').order('created_at', { ascending: false });
+      if (!error && data) setTasks(data);
+      setLoading(false);
+    };
+    fetchTasks();
+  }, []);
 
   // --- Actions ---
-  const addTask = (e: React.FormEvent) => {
+  // Crear o editar tarea en Supabase
+  const addTask = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title) return;
-
-    const newTask: Task = {
-      id: crypto.randomUUID(),
+    if (editTaskId) {
+      // Editar tarea existente
+      const { error } = await supabase.from('tasks').update({
+        title,
+        description: desc,
+        due_date: date,
+        priority,
+      }).eq('id', editTaskId);
+      if (!error) {
+        toast({ title: "Tarea Editada", description: "La tarea fue actualizada." });
+        setEditTaskId(null);
+        setNewTaskOpen(false);
+        setTitle('');
+        setDesc('');
+        setPriority('Medium');
+        // Recargar tareas
+        const { data } = await supabase.from('tasks').select('*').order('created_at', { ascending: false });
+        if (data) setTasks(data);
+      }
+      return;
+    }
+    // Crear nueva tarea
+    const { error } = await supabase.from('tasks').insert({
       title,
       description: desc,
-      dueDate: date,
+      due_date: date,
       priority,
       status: 'Pending',
-      createdAt: new Date().toISOString()
-    };
-
-    setTasks([newTask, ...tasks]);
-    setNewTaskOpen(false);
-    setTitle('');
-    setDesc('');
-    setPriority('Medium');
-    toast({
-      title: "Tarea Creada",
-      description: "Nueva tarea añadida al flujo.",
     });
+    if (!error) {
+      toast({ title: "Tarea Creada", description: "Nueva tarea añadida al flujo." });
+      setNewTaskOpen(false);
+      setTitle('');
+      setDesc('');
+      setPriority('Medium');
+      // Recargar tareas
+      const { data } = await supabase.from('tasks').select('*').order('created_at', { ascending: false });
+      if (data) setTasks(data);
+    }
   };
 
-  const toggleStatus = (id: string) => {
-    setTasks(tasks.map(t => {
-      if (t.id === id) {
-        const newStatus = t.status === 'Completed' ? 'Pending' : 'Completed';
-        return { ...t, status: newStatus };
-      }
-      return t;
-    }));
+  const toggleStatus = async (id: string) => {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    const newStatus = task.status === 'Completed' ? 'Pending' : 'Completed';
+    await supabase.from('tasks').update({ status: newStatus }).eq('id', id);
+    const { data } = await supabase.from('tasks').select('*').order('created_at', { ascending: false });
+    if (data) setTasks(data);
   };
 
-  const deleteTask = (id: string) => {
-    setTasks(tasks.filter(t => t.id !== id));
+  const deleteTask = async (id: string) => {
+    await supabase.from('tasks').delete().eq('id', id);
     toast({
       title: "Tarea Eliminada",
       description: "Tarea eliminada del sistema.",
       variant: "destructive"
     });
+    const { data } = await supabase.from('tasks').select('*').order('created_at', { ascending: false });
+    if (data) setTasks(data);
   };
 
   // --- Computed Data ---
-  const todayTasks = tasks.filter(t => isSameDay(parseISO(t.dueDate), new Date()));
+  const todayTasks = tasks.filter(t => t.due_date && isSameDay(parseISO(t.due_date), new Date()));
   const pendingTasks = tasks.filter(t => t.status !== 'Completed').length;
   const completedTasks = tasks.filter(t => t.status === 'Completed').length;
   const completionRate = tasks.length > 0 ? Math.round((completedTasks / tasks.length) * 100) : 0;
@@ -228,7 +256,7 @@ export default function TaskFlow() {
 
         <div className="grid grid-cols-7 gap-2">
           {days.map((day, dayIdx) => {
-            const dayTasks = tasks.filter(t => isSameDay(parseISO(t.dueDate), day));
+            const dayTasks = tasks.filter(t => t.due_date && isSameDay(parseISO(t.due_date), day));
             const isSelected = isSameDay(day, selectedDate);
             const isCurrentMonth = isSameMonth(day, currentMonth);
             const isTodayDate = isToday(day);
@@ -274,10 +302,10 @@ export default function TaskFlow() {
             Tareas para {format(selectedDate, 'd MMM', { locale: es })}
           </h3>
           <div className="space-y-3">
-            {tasks.filter(t => isSameDay(parseISO(t.dueDate), selectedDate)).length === 0 ? (
+            {tasks.filter(t => t.due_date && isSameDay(parseISO(t.due_date), selectedDate)).length === 0 ? (
               <div className="text-white/30 text-sm italic py-4">No hay tareas programadas para este día.</div>
             ) : (
-              tasks.filter(t => isSameDay(parseISO(t.dueDate), selectedDate)).map(task => (
+              tasks.filter(t => t.due_date && isSameDay(parseISO(t.due_date), selectedDate)).map(task => (
                 <div key={task.id} className="flex items-center justify-between p-4 rounded-lg bg-white/[0.03] border border-white/[0.05]">
                   <div className="flex items-center gap-3">
                     <button onClick={() => toggleStatus(task.id)} className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${task.status === 'Completed' ? 'bg-cyan-500 border-cyan-500 text-black' : 'border-white/30 hover:border-cyan-400'}`}>
@@ -298,6 +326,7 @@ export default function TaskFlow() {
   // --- Main Render ---
   return (
     <div className="min-h-screen bg-[#0B0B0D] text-white selection:bg-cyan-500/30 pb-20">
+      {loading && <div className="p-8 text-center text-white/40">Cargando tareas...</div>}
       {/* Header */}
       <header className="sticky top-0 z-50 backdrop-blur-xl bg-[#0B0B0D]/80 border-b border-white/[0.08]">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
@@ -414,7 +443,10 @@ export default function TaskFlow() {
                           </div>
                           <div className="flex items-center gap-4">
                             <PriorityBadge priority={task.priority} />
-                            <button onClick={() => deleteTask(task.id)} className="text-white/20 hover:text-red-400 transition-colors">
+                            <button onClick={() => { setEditTaskId(task.id); setNewTaskOpen(true); setTitle(task.title); setDesc(task.description); setDate(task.dueDate); setPriority(task.priority); }} className="text-white/20 hover:text-cyan-400 transition-colors" title="Editar">
+                              <BarChart3 className="w-4 h-4" />
+                            </button>
+                            <button onClick={() => deleteTask(task.id)} className="text-white/20 hover:text-red-400 transition-colors" title="Eliminar">
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
@@ -517,7 +549,7 @@ export default function TaskFlow() {
                     </div>
                     <div className="col-span-2 text-sm text-white/60 flex items-center gap-2">
                       <CalendarIcon className="w-3 h-3" />
-                      {format(parseISO(task.dueDate), 'd MMM, yyyy', { locale: es })}
+                      {task.due_date ? format(parseISO(task.due_date), 'd MMM, yyyy', { locale: es }) : 'Sin fecha'}
                     </div>
                     <div className="col-span-2">
                       <StatusBadge status={task.status} />
@@ -577,7 +609,7 @@ export default function TaskFlow() {
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
               className="relative w-full max-w-md bg-[#0F1115] border border-white/10 rounded-2xl p-6 shadow-2xl shadow-black/50"
             >
-              <h2 className="text-xl font-bold mb-6">Crear Nueva Tarea</h2>
+              <h2 className="text-xl font-bold mb-6">{editTaskId ? 'Editar Tarea' : 'Crear Nueva Tarea'}</h2>
               <form onSubmit={addTask} className="space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-white/40 mb-1.5 uppercase tracking-wide">Título</label>
